@@ -92,6 +92,7 @@
 
         copyButton.addEventListener('click', async () => {
             try {
+                // Try modern clipboard API first
                 await navigator.clipboard.writeText(textToCopy.textContent);
                 
                 // Visual feedback
@@ -106,7 +107,40 @@
                     feedback.classList.remove('show');
                 }, 2000);
             } catch (err) {
-                console.error('Failed to copy text: ', err);
+                // Fallback for non-HTTPS or older browsers
+                try {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = textToCopy.textContent;
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-999999px';
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    // Visual feedback
+                    copyButton.classList.add('copied');
+                    copyButton.textContent = 'Copied!';
+                    feedback.classList.add('show');
+
+                    // Reset after 2 seconds
+                    setTimeout(() => {
+                        copyButton.classList.remove('copied');
+                        copyButton.textContent = 'Copy Text';
+                        feedback.classList.remove('show');
+                    }, 2000);
+                } catch (fallbackErr) {
+                    // Show error to user
+                    feedback.textContent = 'Failed to copy. Please copy manually.';
+                    feedback.style.color = '#d32f2f';
+                    feedback.classList.add('show');
+                    
+                    setTimeout(() => {
+                        feedback.textContent = 'Copied to clipboard!';
+                        feedback.style.color = '#56ab2f';
+                        feedback.classList.remove('show');
+                    }, 3000);
+                }
             }
         });
     </script>
