@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px 80px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+        }
+
+        .text {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .copy-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .copy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .copy-button:active {
+            transform: translateY(0);
+        }
+
+        .copy-button.copied {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #56ab2f;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text" id="textToCopy">Welcome to Tap - Click to copy this text!</div>
+        <button class="copy-button" id="copyButton">Copy Text</button>
+        <div class="feedback" id="feedback">Copied to clipboard!</div>
+    </div>
+
+    <script>
+        const copyButton = document.getElementById('copyButton');
+        const textToCopy = document.getElementById('textToCopy');
+        const feedback = document.getElementById('feedback');
+
+        copyButton.addEventListener('click', async () => {
+            try {
+                // Try modern clipboard API first
+                await navigator.clipboard.writeText(textToCopy.textContent);
+                
+                // Visual feedback
+                copyButton.classList.add('copied');
+                copyButton.textContent = 'Copied!';
+                feedback.classList.add('show');
+
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    copyButton.classList.remove('copied');
+                    copyButton.textContent = 'Copy Text';
+                    feedback.classList.remove('show');
+                }, 2000);
+            } catch (err) {
+                // Fallback for non-HTTPS or older browsers
+                try {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = textToCopy.textContent;
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-999999px';
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    // Visual feedback
+                    copyButton.classList.add('copied');
+                    copyButton.textContent = 'Copied!';
+                    feedback.classList.add('show');
+
+                    // Reset after 2 seconds
+                    setTimeout(() => {
+                        copyButton.classList.remove('copied');
+                        copyButton.textContent = 'Copy Text';
+                        feedback.classList.remove('show');
+                    }, 2000);
+                } catch (fallbackErr) {
+                    // Show error to user
+                    feedback.textContent = 'Failed to copy. Please copy manually.';
+                    feedback.style.color = '#d32f2f';
+                    feedback.classList.add('show');
+                    
+                    setTimeout(() => {
+                        feedback.textContent = 'Copied to clipboard!';
+                        feedback.style.color = '#56ab2f';
+                        feedback.classList.remove('show');
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
